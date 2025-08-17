@@ -24,18 +24,21 @@ class _ResultPageState extends State<ResultPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        final foodProvider = context.read<FoodRecognitionProvider>();
-        foodProvider.clearLastData();
-        foodProvider.processImageAndFetchDetails(widget.imagePath).catchError((
-          e,
-        ) {
-          if (mounted) {
-            SnackbarUtils(
-              text: 'Error processing image: ${e.toString()}',
-              backgroundColor: Colors.red,
-            ).showErrorSnackBar(context);
-          }
-        });
+        // Only auto-process when we come from camera capture flow
+        if (widget.imagePath.isNotEmpty) {
+          final foodProvider = context.read<FoodRecognitionProvider>();
+          foodProvider.clearLastData();
+          foodProvider.processImageAndFetchDetails(widget.imagePath).catchError((
+            e,
+          ) {
+            if (mounted) {
+              SnackbarUtils(
+                text: 'Error processing image: ${e.toString()}',
+                backgroundColor: Colors.red,
+              ).showErrorSnackBar(context);
+            }
+          });
+        }
       }
     });
   }
@@ -109,39 +112,37 @@ class _ResultPageState extends State<ResultPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // ... (Image display widget tidak berubah)
-                displayImagePath.startsWith('http')
-                    ? Image.network(
-                        displayImagePath,
+                // Image or placeholder
+                if (displayImagePath.startsWith('http'))
+                  Image.network(
+                    displayImagePath,
+                    height: 300,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return SizedBox(
                         height: 300,
-                        fit: BoxFit.cover,
-                        loadingBuilder: (context, child, loadingProgress) {
-                          if (loadingProgress == null) return child;
-                          return SizedBox(
-                            height: 300,
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                value:
-                                    loadingProgress.expectedTotalBytes != null
-                                    ? loadingProgress.cumulativeBytesLoaded /
-                                          loadingProgress.expectedTotalBytes!
-                                    : null,
-                              ),
-                            ),
-                          );
-                        },
-                        errorBuilder: (context, error, stackTrace) =>
-                            Image.file(
-                              File(widget.imagePath),
-                              height: 300,
-                              fit: BoxFit.cover,
-                            ),
-                      )
-                    : Image.file(
-                        File(widget.imagePath),
-                        height: 300,
-                        fit: BoxFit.cover,
-                      ),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            value: loadingProgress.expectedTotalBytes != null
+                                ? loadingProgress.cumulativeBytesLoaded /
+                                    loadingProgress.expectedTotalBytes!
+                                : null,
+                          ),
+                        ),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) =>
+                        _buildImageFallbackPlaceholder(),
+                  )
+                else if (widget.imagePath.isNotEmpty)
+                  Image.file(
+                    File(widget.imagePath),
+                    height: 300,
+                    fit: BoxFit.cover,
+                  )
+                else
+                  _buildImageFallbackPlaceholder(),
                 Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
@@ -412,5 +413,19 @@ class _ResultPageState extends State<ResultPage> {
       return const Text('No instructions available.');
     }
     return Text(instructions, style: const TextStyle(height: 1.5));
+  }
+
+  Widget _buildImageFallbackPlaceholder() {
+    return Container(
+      height: 300,
+      color: Colors.grey[200],
+      child: const Center(
+        child: Icon(
+          Icons.image_not_supported,
+          size: 64,
+          color: Colors.grey,
+        ),
+      ),
+    );
   }
 }

@@ -41,6 +41,7 @@ class CameraProvider extends ChangeNotifier {
         _cameras![0],
         ResolutionPreset.high,
         enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.yuv420,
       );
 
       await _controller!.initialize();

@@ -1,1 +1,3 @@
-GEMINI_API_KEY=  #your gemini key
+GEMINI_API_KEY=            # your gemini key
+SPOONACULAR_API_KEY=       # your spoonacular key
+NINJA_API_KEY=             # your api ninjas key
