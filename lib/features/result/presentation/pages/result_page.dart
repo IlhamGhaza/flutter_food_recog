@@ -87,6 +87,30 @@ class _ResultPageState extends State<ResultPage> {
     );
   }
 
+  Widget _buildNutritionalInfoUnavailableCard(BuildContext context) {
+    return Card(
+      elevation: 2,
+      margin: const EdgeInsets.symmetric(vertical: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Nutritional Information (per serving)',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            const Text('Tidak tersedia.'),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -191,7 +215,9 @@ class _ResultPageState extends State<ResultPage> {
                             nutrition == null)
                           _buildNutritionalInfoShimmer(context)
                         else if (nutrition != null)
-                          _buildNutritionalInfoCard(context, nutrition),
+                          _buildNutritionalInfoCard(context, nutrition)
+                        else
+                          _buildNutritionalInfoUnavailableCard(context),
 
                         const SizedBox(height: 10),
 

@@ -10,6 +10,6 @@ final class Env {
   @EnviedField(varName: 'SPOONACULAR_API_KEY')
   static const String spoonacularApiKey = _Env.spoonacularApiKey;
 
-  @EnviedField(varName: 'NINJA_API_KEY')
-  static const String ninjaApiKey = _Env.ninjaApiKey;
+  // @EnviedField(varName: 'NINJA_API_KEY')
+  // static const String ninjaApiKey = _Env.ninjaApiKey;
 }

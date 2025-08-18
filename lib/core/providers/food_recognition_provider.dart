@@ -353,57 +353,57 @@ class FoodRecognitionProvider extends ChangeNotifier {
     }
 
     // 2) Fallback to Spoonacular
-    try {
-      final spoonUrl = Uri.parse(
-        'https://api.spoonacular.com/recipes/complexSearch?query='
-        '${Uri.encodeQueryComponent(query)}&number=1&addRecipeInformation=true&instructionsRequired=true&apiKey=${Env.spoonacularApiKey}',
-      );
-      debugPrint("LOG: Spoonacular URL: $spoonUrl");
-      final res = await http.get(spoonUrl);
-      if (res.statusCode == 200) {
-        final data = json.decode(res.body);
-        final results = (data['results'] as List?) ?? [];
-        if (results.isNotEmpty) {
-          final r = results.first as Map<String, dynamic>;
-          final String title = (r['title'] as String?)?.trim() ?? query;
-          final String thumb = (r['image'] as String?) ?? '';
-          String instructions = (r['instructions'] as String?) ?? '';
-          if (instructions.isEmpty) {
-            final analyzed = (r['analyzedInstructions'] as List?) ?? [];
-            if (analyzed.isNotEmpty) {
-              final steps = ((analyzed.first as Map)['steps'] as List?) ?? [];
-              instructions = steps.map((s) => (s['step'] ?? '').toString()).where((s) => s.isNotEmpty).join('\n');
-            }
-          }
+    // try {
+    //   final spoonUrl = Uri.parse(
+    //     'https://api.spoonacular.com/recipes/complexSearch?query='
+    //     '${Uri.encodeQueryComponent(query)}&number=1&addRecipeInformation=true&instructionsRequired=true&apiKey=${Env.spoonacularApiKey}',
+    //   );
+    //   debugPrint("LOG: Spoonacular URL: $spoonUrl");
+    //   final res = await http.get(spoonUrl);
+    //   if (res.statusCode == 200) {
+    //     final data = json.decode(res.body);
+    //     final results = (data['results'] as List?) ?? [];
+    //     if (results.isNotEmpty) {
+    //       final r = results.first as Map<String, dynamic>;
+    //       final String title = (r['title'] as String?)?.trim() ?? query;
+    //       final String thumb = (r['image'] as String?) ?? '';
+    //       String instructions = (r['instructions'] as String?) ?? '';
+    //       if (instructions.isEmpty) {
+    //         final analyzed = (r['analyzedInstructions'] as List?) ?? [];
+    //         if (analyzed.isNotEmpty) {
+    //           final steps = ((analyzed.first as Map)['steps'] as List?) ?? [];
+    //           instructions = steps.map((s) => (s['step'] ?? '').toString()).where((s) => s.isNotEmpty).join('\n');
+    //         }
+    //       }
 
-          final ext = (r['extendedIngredients'] as List?) ?? [];
-          final Map<String, dynamic> mealData = {
-            'strMeal': title,
-            'strMealThumb': thumb,
-            'strInstructions': instructions,
-          };
-          final int count = ext.length > 20 ? 20 : ext.length;
-          for (int i = 0; i < count; i++) {
-            final ing = ext[i] as Map<String, dynamic>;
-            final name = (ing['name'] as String?) ?? '';
-            final original = (ing['original'] as String?) ?? '';
-            mealData['strIngredient${i + 1}'] = name;
-            mealData['strMeasure${i + 1}'] = original;
-          }
-          _lastMealData = mealData;
-          debugPrint("LOG: SUCCESS - Spoonacular recipe found: ${mealData['strMeal']}");
-        } else {
-          _lastMealData = null;
-          debugPrint("LOG: Spoonacular returned no results for '$query'.");
-        }
-      } else {
-        _lastMealData = null;
-        debugPrint("LOG: Spoonacular status ${res.statusCode}. Body: ${res.body}.");
-      }
-    } catch (e) {
-      debugPrint('LOG: ERROR calling Spoonacular: $e.');
-      _lastMealData = null;
-    }
+    //       final ext = (r['extendedIngredients'] as List?) ?? [];
+    //       final Map<String, dynamic> mealData = {
+    //         'strMeal': title,
+    //         'strMealThumb': thumb,
+    //         'strInstructions': instructions,
+    //       };
+    //       final int count = ext.length > 20 ? 20 : ext.length;
+    //       for (int i = 0; i < count; i++) {
+    //         final ing = ext[i] as Map<String, dynamic>;
+    //         final name = (ing['name'] as String?) ?? '';
+    //         final original = (ing['original'] as String?) ?? '';
+    //         mealData['strIngredient${i + 1}'] = name;
+    //         mealData['strMeasure${i + 1}'] = original;
+    //       }
+    //       _lastMealData = mealData;
+    //       debugPrint("LOG: SUCCESS - Spoonacular recipe found: ${mealData['strMeal']}");
+    //     } else {
+    //       _lastMealData = null;
+    //       debugPrint("LOG: Spoonacular returned no results for '$query'.");
+    //     }
+    //   } else {
+    //     _lastMealData = null;
+    //     debugPrint("LOG: Spoonacular status ${res.statusCode}. Body: ${res.body}.");
+    //   }
+    // } catch (e) {
+    //   debugPrint('LOG: ERROR calling Spoonacular: $e.');
+    //   _lastMealData = null;
+    // }
   }
 
   Future<void> _fetchNutritionalData(String foodName) async {
@@ -416,49 +416,32 @@ class FoodRecognitionProvider extends ChangeNotifier {
         apiKey: Env.geminiApiKey,
       );
       final prompt =
-          'Provide typical nutritional data (calories, carbohydrates, protein, fat, fiber) for a standard serving of $query. Please respond in a clean JSON format. Each value should be a single, static string representing a typical value, not a range. For example: {"calories": "250 kcal", "carbohydrates": "30 g", "protein": "10 g", "fat": "12 g", "fiber": "3 g"}.';
+          'Provide typical nutritional data (calories, carbohydrates, protein, fat, fiber) for a standard serving of $query. Respond ONLY with a single JSON object, no commentary. Example format: {"calories":"250 kcal","carbohydrates":"30 g","protein":"10 g","fat":"12 g","fiber":"3 g"}';
       final content = [Content.text(prompt)];
       final response = await model.generateContent(content);
       if (response.text != null) {
-        String jsonString = response.text!.replaceAll('```json', '').replaceAll('```', '').trim();
-        _lastNutritionalData = json.decode(jsonString);
-        debugPrint("LOG: Nutritional data from Gemini received successfully.");
-        return;
-      } else {
-        debugPrint("LOG: Gemini did not return text. Fallback to API Ninjas.");
-      }
-    } catch (e) {
-      debugPrint('LOG: ERROR fetching nutritional data from Gemini: $e. Fallback to API Ninjas.');
-    }
-
-    // 2) Fallback to API Ninjas
-    try {
-      final uri = Uri.parse('https://api.api-ninjas.com/v1/nutrition?query=${Uri.encodeQueryComponent(query)}');
-      final res = await http.get(uri, headers: {
-        'X-Api-Key': Env.ninjaApiKey,
-      });
-      if (res.statusCode == 200) {
-        final data = json.decode(res.body);
-        if (data is List && data.isNotEmpty) {
-          final first = data.first as Map<String, dynamic>;
-          _lastNutritionalData = {
-            'calories': '${(first['calories'] ?? 0).toString()} kcal',
-            'carbohydrates': '${(first['carbohydrates_total_g'] ?? 0).toString()} g',
-            'protein': '${(first['protein_g'] ?? 0).toString()} g',
-            'fat': '${(first['fat_total_g'] ?? 0).toString()} g',
-            'fiber': '${(first['fiber_g'] ?? 0).toString()} g',
-          };
-          debugPrint("LOG: Nutritional data from API Ninjas received successfully (fallback).");
+        String raw = response.text!.trim();
+        // Strip code fences if present
+        raw = raw.replaceAll('```json', '').replaceAll('```', '').trim();
+        // Try to extract the first JSON object from the text
+        int start = raw.indexOf('{');
+        int end = raw.lastIndexOf('}');
+        if (start != -1 && end != -1 && end > start) {
+          final jsonString = raw.substring(start, end + 1);
+          _lastNutritionalData = json.decode(jsonString) as Map<String, dynamic>;
+          debugPrint("LOG: Nutritional data from Gemini received successfully.");
           return;
         } else {
-          debugPrint('LOG: API Ninjas returned empty array.');
+          debugPrint("LOG: Gemini response did not contain a JSON object. Text: $raw");
         }
       } else {
-        debugPrint('LOG: API Ninjas status ${res.statusCode}. Body: ${res.body}.');
+        debugPrint("LOG: Gemini did not return text.");
       }
     } catch (e) {
-      debugPrint('LOG: ERROR calling API Ninjas: $e.');
+      debugPrint('LOG: ERROR fetching nutritional data from Gemini: $e.');
     }
+
+    // No fallback to paid APIs (API Ninjas disabled by request).
   }
 
   // Lookup by barcode using Open Food Facts
