@@ -133,9 +133,21 @@ class FoodRecognitionProvider extends ChangeNotifier {
         int g = (1.164 * c - 0.392 * d - 0.813 * e).round();
         int b = (1.164 * c + 2.017 * d).round();
 
-        if (r < 0) r = 0; else if (r > 255) r = 255;
-        if (g < 0) g = 0; else if (g > 255) g = 255;
-        if (b < 0) b = 0; else if (b > 255) b = 255;
+        if (r < 0) {
+          r = 0;
+        } else if (r > 255) {
+          r = 255;
+        }
+        if (g < 0) {
+          g = 0;
+        } else if (g > 255) {
+          g = 255;
+        }
+        if (b < 0) {
+          b = 0;
+        } else if (b > 255) {
+          b = 255;
+        }
 
         rgb[rgbIndex++] = r;
         rgb[rgbIndex++] = g;

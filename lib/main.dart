@@ -21,7 +21,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => FoodRecognitionProvider()),
       ],
       child: MaterialApp(
-        title: 'Food Recognition',
+        title: 'BiteLens',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,

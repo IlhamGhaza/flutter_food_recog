@@ -1,4 +1,4 @@
-package com.example.flutter_food_recog
+package com.igz.bitelens
 
 import io.flutter.embedding.android.FlutterActivity
 

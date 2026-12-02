@@ -73,10 +73,10 @@ class _CameraPageState extends State<CameraPage> {
       foodProvider.clearLastData();
       // Start fetching before navigating so ResultPage can immediately show data/progress
       unawaited(foodProvider.fetchDetailsForBarcode(barcode));
-      if (!mounted) return;
+      if (!context.mounted) return;
       Navigator.pushReplacementNamed(context, AppRouter.result, arguments: '');
     } catch (e) {
-      if (!mounted) return;
+      if (!context.mounted) return;
       SnackbarUtils(
         text: 'Barcode lookup failed: $e',
         backgroundColor: Colors.red,

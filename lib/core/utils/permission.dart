@@ -58,6 +58,7 @@ Future<bool> checkAndroidExternalStoragePermission() async {
         "Izin $permissionName ditolak secara permanen. Membuka pengaturan aplikasi...",
       );
       await openAppSettings();
+      // ignore: unawaited_return_in_try_block
       return Future.error("Izin $permissionName ditolak secara permanen.");
     }
 
@@ -65,6 +66,7 @@ Future<bool> checkAndroidExternalStoragePermission() async {
       debugPrint(
         "Izin $permissionName dibatasi (misalnya oleh kontrol orang tua atau kebijakan perusahaan).",
       );
+      // ignore: unawaited_return_in_try_block
       return Future.error("Izin $permissionName dibatasi.");
     }
 
@@ -83,11 +85,13 @@ Future<bool> checkAndroidExternalStoragePermission() async {
         "Izin $permissionName ditolak secara permanen setelah permintaan. Membuka pengaturan aplikasi...",
           );
           await openAppSettings();
+          // ignore: unawaited_return_in_try_block
           return Future.error("Izin $permissionName ditolak secara permanen.");
         } else {
           debugPrint(
         "Izin $permissionName tidak diberikan setelah permintaan (status: $newStatus).",
           );
+      // ignore: unawaited_return_in_try_block
       return Future.error("Izin $permissionName tidak diberikan setelah permintaan.");
     }
   } catch (e) {
@@ -162,11 +166,13 @@ Future<bool> checkCameraPermission() async {
         "Izin $permissionName ditolak secara permanen. Membuka pengaturan aplikasi...",
       );
       await openAppSettings();
+      // ignore: unawaited_return_in_try_block
       return Future.error("Izin $permissionName ditolak secara permanen.");
     }
 
     if (status.isRestricted) {
       debugPrint("Izin $permissionName dibatasi.");
+      // ignore: unawaited_return_in_try_block
       return Future.error("Izin $permissionName dibatasi.");
     }
 
@@ -184,11 +190,13 @@ Future<bool> checkCameraPermission() async {
         "Izin $permissionName ditolak secara permanen setelah permintaan. Membuka pengaturan aplikasi...",
           );
           await openAppSettings();
+          // ignore: unawaited_return_in_try_block
           return Future.error("Izin $permissionName ditolak secara permanen.");
         } else {
           debugPrint(
         "Izin $permissionName tidak diberikan setelah permintaan (status: $newStatus).",
           );
+      // ignore: unawaited_return_in_try_block
       return Future.error("Izin $permissionName tidak diberikan setelah permintaan.");
     }
   } catch (e) {

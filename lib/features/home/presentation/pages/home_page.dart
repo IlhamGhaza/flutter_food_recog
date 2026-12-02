@@ -13,7 +13,7 @@ class HomePage extends StatelessWidget {
     final cs = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Food Recognition')),
+      appBar: AppBar(title: const Text('BiteLens')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -23,10 +23,18 @@ class HomePage extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                    Icon(Icons.restaurant_menu_rounded, size: 96, color: cs.primary),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Image.asset(
+                        'assets/logo/bitelens_icon.png',
+                        width: 96,
+                        height: 96,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     Text(
-                      'Food Recognition App',
+                      'BiteLens',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
